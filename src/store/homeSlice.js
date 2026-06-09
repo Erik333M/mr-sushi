@@ -2,22 +2,22 @@ import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
   highlights: [
-    '20 min express pickup',
-    'Premium daily seafood',
-    'Signature omakase-inspired rolls',
+    'Black-first MR SUSHI identity',
+    'Instagram-first customer contact',
+    'Premium rolls with dark red accents',
   ],
   categories: [
     {
       title: 'Signature Rolls',
-      description: 'Layered flavors with clean heat, citrus, and texture.',
+      description: 'Hero products styled to look premium, rich, and immediately craveable.',
     },
     {
       title: 'Nigiri Sets',
-      description: 'Balanced portions for lunch, date nights, and takeout dinners.',
+      description: 'Clean cuts and balanced portions for customers who want a more classic order.',
     },
     {
-      title: 'Chef Bowls',
-      description: 'Fast premium bowls for customers who want sushi flavor with speed.',
+      title: 'Hot Plates',
+      description: 'Warm options that let the brand sell beyond raw sushi and increase order range.',
     },
   ],
   menu: [
@@ -29,7 +29,7 @@ const initialState = {
     {
       name: 'Midnight Dragon',
       price: '$18',
-      description: 'Eel, cucumber, black sesame glaze, soft herbs.',
+      description: 'Eel, cucumber, black sesame glaze, and a darker presentation style.',
     },
     {
       name: 'Spicy Tuna Crunch',
@@ -37,19 +37,27 @@ const initialState = {
       description: 'Bluefin blend, chili aioli, tempura flakes, scallion.',
     },
     {
-      name: 'Nigiri Edit',
+      name: 'MR SUSHI Set',
       price: '$22',
-      description: 'Six premium cuts selected daily by the chef.',
+      description: 'A premium mixed set positioned as a branded signature order.',
     },
+  ],
+  sets: [
+    { name: 'set1', price: '$30' },
+    { name: 'set2', price: '$30' },
+    { name: 'set3', price: '$30' },
+    { name: 'set4', price: '$30' },
+    { name: 'set5', price: '$30' },
+    { name: 'set6', price: '$30' },
   ],
   testimonials: [
     {
-      quote: 'The packaging is sharp, the fish tastes clean, and delivery is consistently fast.',
-      author: 'Diana K.',
+      quote: 'The branding feels premium and the food photography style makes the page look serious.',
+      author: 'Instagram visitor',
     },
     {
-      quote: 'This feels like a premium sushi bar translated into a modern neighborhood shop.',
-      author: 'Mark T.',
+      quote: 'The dark red and black palette gives MR SUSHI a much stronger identity than a generic sushi site.',
+      author: 'Returning customer',
     },
   ],
 };

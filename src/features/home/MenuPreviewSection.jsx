@@ -13,17 +13,17 @@ function MenuPreviewSection() {
       />
       <div className="mt-8 grid gap-4 lg:grid-cols-2">
         {menu.map((item) => (
-          <article key={item.name} className="surface-card flex h-full flex-col justify-between gap-5 p-6">
+          <article key={item.name} className="surface-card flex h-full flex-col justify-between gap-5 p-5 sm:p-6">
             <div>
-              <div className="flex items-start justify-between gap-4">
-                <h3 className="text-3xl font-semibold text-ink">{item.name}</h3>
-                <span className="rounded-full bg-coral px-3 py-1 text-sm font-bold text-white">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <h3 className="text-2xl font-semibold text-ivory sm:text-3xl">{item.name}</h3>
+                <span className="inline-flex w-fit rounded-full bg-brand px-3 py-1 text-sm font-bold text-white">
                   {item.price}
                 </span>
               </div>
-              <p className="mt-4 text-sm leading-7 text-ink/70">{item.description}</p>
+              <p className="mt-4 text-sm leading-7 text-ivory/70">{item.description}</p>
             </div>
-            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-seaweed">
+            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-brand">
               Delivery and pickup ready
             </p>
           </article>

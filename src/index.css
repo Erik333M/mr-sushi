@@ -8,15 +8,22 @@
   }
 
   body {
-    @apply bg-sand font-body text-ink antialiased;
-    background-image: radial-gradient(circle at top left, rgba(239, 106, 75, 0.12), transparent 28%);
+    background-color: #010101;
+    background-image:
+      radial-gradient(circle at top left, rgba(107, 0, 0, 0.2), transparent 22%),
+      radial-gradient(circle at top right, rgba(97, 26, 24, 0.24), transparent 18%),
+      linear-gradient(180deg, #010101 0%, #120505 55%, #010101 100%);
+    color: #fcfafb;
+    font-family: "Manrope", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1,
   h2,
   h3,
   h4 {
-    @apply font-heading;
+    font-family: "Cormorant Garamond", serif;
   }
 }
 
@@ -26,6 +33,10 @@
   }
 
   .surface-card {
-    @apply rounded-[2rem] border border-white/60 bg-mist/80 shadow-float backdrop-blur;
+    border: 1px solid rgba(252, 250, 251, 0.08);
+    background: linear-gradient(180deg, rgba(97, 26, 24, 0.3), rgba(1, 1, 1, 0.88));
+    border-radius: 2rem;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(12px);
   }
 }

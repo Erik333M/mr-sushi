@@ -15,8 +15,8 @@ function TestimonialsSection() {
       <div className="mt-8 grid gap-4 lg:grid-cols-2">
         {testimonials.map((testimonial) => (
           <blockquote key={testimonial.author} className="surface-card p-6 sm:p-8">
-            <p className="text-xl leading-8 text-ink">“{testimonial.quote}”</p>
-            <footer className="mt-5 text-sm font-bold uppercase tracking-[0.22em] text-coral">
+            <p className="text-xl leading-8 text-ivory">“{testimonial.quote}”</p>
+            <footer className="mt-5 text-sm font-bold uppercase tracking-[0.22em] text-brand">
               {testimonial.author}
             </footer>
           </blockquote>
