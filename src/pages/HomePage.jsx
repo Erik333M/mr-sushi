@@ -4,18 +4,20 @@ import {
   HeroSection,
   MenuPreviewSection,
   OrderSection,
+  SetsSection,
   SignatureSection,
   TestimonialsSection,
 } from '@/features/home';
 
 function HomePage() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-hidden">
       <Header />
       <main>
         <HeroSection />
         <SignatureSection />
         <ExperienceSection />
+        <SetsSection />
         <MenuPreviewSection />
         <TestimonialsSection />
         <OrderSection />

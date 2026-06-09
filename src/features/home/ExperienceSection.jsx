@@ -1,9 +1,9 @@
 import { Badge, SectionHeading, SectionShell } from '@/components/ui';
 
 const metrics = [
-  { value: '4.9/5', label: 'Customer rating' },
-  { value: '20 min', label: 'Average pickup prep' },
-  { value: '100%', label: 'Daily fresh rice prep' },
+  { value: '24/7', label: 'Instagram storefront visibility' },
+  { value: 'MR', label: 'Bold brand shorthand' },
+  { value: '4', label: 'Core brand colors in use' },
 ];
 
 function ExperienceSection() {
@@ -20,7 +20,7 @@ function ExperienceSection() {
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
           {metrics.map((metric) => (
-            <div key={metric.label} className="rounded-[1.75rem] bg-seaweed px-5 py-6 text-mist">
+            <div key={metric.label} className="rounded-[1.75rem] border border-white/10 bg-brand/35 px-5 py-6 text-mist">
               <p className="text-3xl font-semibold">{metric.value}</p>
               <p className="mt-2 text-sm leading-6 text-mist/75">{metric.label}</p>
             </div>

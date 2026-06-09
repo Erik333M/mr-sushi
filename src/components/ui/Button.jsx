@@ -1,13 +1,13 @@
 function Button({ children, href = '#', variant = 'primary' }) {
   const variants = {
-    primary: 'bg-coral text-white hover:bg-[#dd593c]',
-    secondary: 'border border-ink/10 bg-white/70 text-ink hover:bg-white',
+    primary: 'bg-brand text-ivory hover:bg-ember',
+    secondary: 'border border-ivory/15 bg-white/5 text-ivory hover:bg-white/10',
   };
 
   return (
     <a
       href={href}
-      className={`inline-flex min-w-36 items-center justify-center rounded-full px-5 py-3 text-sm font-semibold transition ${variants[variant]}`}
+      className={`inline-flex w-full min-w-36 items-center justify-center rounded-full px-5 py-3 text-sm font-semibold transition sm:w-auto ${variants[variant]}`}
     >
       {children}
     </a>
