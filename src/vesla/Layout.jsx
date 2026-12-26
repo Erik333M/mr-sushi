@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import { Logo, Mark } from './Logo';
+import Wheel from './Wheel';
 import Swim, { still } from './Swim';
 import { selectOrder, setLang } from './store';
 import { MAP, PHONE, SITE, amd, useText } from './text';
@@ -39,6 +40,7 @@ function Header({ paused, setPaused, calm }) {
           <svg viewBox="0 0 20 20" aria-hidden="true">{paused ? <path d="M6 3.5v13l11-6.5z" /> : <path d="M5 3.5h3.6v13H5zM11.4 3.5H15v13h-3.6z" />}</svg>
         </button>
       )}
+      <Wheel calm={calm} />
     </header>
   );
 }

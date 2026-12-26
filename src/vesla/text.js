@@ -27,6 +27,10 @@ const TEXT = {
     openSite: 'Պատվիրել sushivesla.org-ում', call: 'Զանգահարել', clear: 'Մաքրել պատվերը',
     review: 'Տեսնել պատվերը', inOrder: (n) => `${n} ուտեստ պատվերում`,
     pause: 'Կանգնեցնել ձկանը', play: 'Թող ձուկը լողա',
+    wheel: 'Պտտիր և շահիր', wheelText: 'Օրը մեկ պտույտ։ Կարող ես շահել զեղչ, կարտոֆիլ ֆրի կամ տեմպուրա։', spin: 'Պտտել', close: 'Փակել',
+    prizes: { fries: 'Ֆրի', tempura: 'Տեմպուրա' },
+    prizeNames: { off5: '5% զեղչ', off10: '10% զեղչ', fries: 'անվճար կարտոֆիլ ֆրի', tempura: 'անվճար ծովախեցգետին տեմպուրա' },
+    won: (p) => `Շահեցիր՝ ${p}`, wonText: 'Նվերը գործում է այսօր և արդեն քո պատվերում է։', prize: 'Նվեր', off: 'Զեղչ',
     lost: 'Այս էջը լողալով հեռացել է', lostText: 'Հասցեն սխալ է, կամ էջն այլևս չկա։',
   },
   en: {
@@ -50,9 +54,15 @@ const TEXT = {
     openSite: 'Order on sushivesla.org', call: 'Call', clear: 'Clear the order',
     review: 'Review order', inOrder: (n) => `${n} in your order`,
     pause: 'Pause the fish', play: 'Let the fish swim',
+    wheel: 'Spin and win', wheelText: 'One spin a day. You can win a discount, french fries or tempura.', spin: 'Spin', close: 'Close',
+    prizes: { fries: 'Fries', tempura: 'Tempura' },
+    prizeNames: { off5: '5% off', off10: '10% off', fries: 'free french fries', tempura: 'free tempura shrimp' },
+    won: (p) => `You won ${p}`, wonText: 'It is valid today and already in your order.', prize: 'Prize', off: 'Discount',
     lost: 'This page swam away', lostText: 'The address is wrong, or the page no longer exists.',
   },
 };
+
+export const HY = TEXT.hy;
 
 export function useText() {
   const lang = useSelector((s) => s.lang);

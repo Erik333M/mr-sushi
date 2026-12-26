@@ -16,6 +16,7 @@ Everything is in `src/vesla/`:
 - `menu.json`: dishes, prices in AMD and descriptions, copied from yerevan.sushivesla.org on 26 December 2026. It does not update itself. Photos are in `public/menu/`, named by dish id.
 - `text.js`: every word of the interface in Armenian and English, the phone number and links.
 - `store.js`: the order, the language and the delivery terms.
+- `Wheel.jsx`: the prize wheel in the header, one spin a day per browser. Prizes and their odds are `PRIZES` and `SLICES` in `store.js`. Nothing checks a prize on a server, so staff should treat it as a promise, not a voucher.
 - `betta.js`: the brandbook fish, drawn in code. `Swim.jsx` moves it over the page.
 - `Logo.jsx`: the logo outlines from the brandbook PDF.
 - `vesla.css`: brand colours and layout. The brandbook allows the fish only on white and blue, so other colours cover it.

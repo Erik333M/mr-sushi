@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useTitle } from './Layout';
 import { Card, Counter, photo } from './Dish';
 import { cats, clear, dishes, items, selectOrder } from './store';
-import { PHONE, SITE, amd, useText } from './text';
+import { HY, PHONE, SITE, amd, useText } from './text';
 
 export function Menu() {
   const { t, name } = useText();
@@ -83,7 +83,7 @@ export function OrderPage() {
   const [status, setStatus] = useState('');
   useTitle(t.order);
   // The restaurant works from its own Armenian names, so the list always carries them.
-  const list = [...order.lines.map((l) => `${l.count} × ${l.hy}: ${amd(l.count * l.price)}`), `${t.food}: ${amd(order.total)}`].join('\n');
+  const list = [...order.lines.map((l) => `${l.count} × ${l.hy}: ${amd(l.count * l.price)}`), `Ուտեստներ: ${amd(order.total)}`, order.prize && `Նվեր կայքի անիվից: ${HY.prizeNames[order.prize.id]}`, order.saved > 0 && `Զեղչից հետո: ${amd(order.total - order.saved)}`].filter(Boolean).join('\n');
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(list);
@@ -97,7 +97,7 @@ export function OrderPage() {
       <section className="band blue"><div className="wrap"><h1>{t.yourOrder}</h1></div></section>
       <div className="wrap over order">
         {order.count === 0 ? (
-          <div><p>{t.empty}</p><Link className="btn" to="/menu">{t.seeMenu}</Link></div>
+          <div>{order.prize && <p><b>{t.prize}: {t.prizeNames[order.prize.id]}</b></p>}<p>{t.empty}</p><Link className="btn" to="/menu">{t.seeMenu}</Link></div>
         ) : (
           <>
             <div>
@@ -113,8 +113,10 @@ export function OrderPage() {
               </ul>
               <dl className="sums">
                 <div><dt>{t.food}</dt><dd>{amd(order.total)}</dd></div>
+                {order.saved > 0 && <div><dt>{t.off}, {order.prize.off}%</dt><dd>−{amd(order.saved)}</dd></div>}
+                {order.prize?.dish && <div><dt>{t.prize}: {name(dishes[order.prize.dish])}</dt><dd>{amd(0)}</dd></div>}
                 <div><dt>{t.deliveryLine}</dt><dd>{order.delivery ? amd(order.delivery) : t.free}</dd></div>
-                <div className="sum"><dt>{t.total}</dt><dd>{amd(order.total + order.delivery)}</dd></div>
+                <div className="sum"><dt>{t.total}</dt><dd>{amd(order.total - order.saved + order.delivery)}</dd></div>
               </dl>
               <button type="button" className="more" onClick={() => { dispatch(clear()); setStatus(''); }}>{t.clear}</button>
             </div>
