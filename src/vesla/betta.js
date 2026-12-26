@@ -60,8 +60,6 @@ export function settle(f) {
   }
 }
 
-export const middleOf = (f) => f.spine[JOINTS >> 1];
-
 const VERTEX = `#version 300 es
 in vec2 at; in vec2 uv; in float glow;
 uniform vec2 size; uniform vec2 shift;
@@ -84,7 +82,7 @@ void main() {
   o = vec4(min(lit, vec3(c.a)), c.a);
 }`;
 
-// Returns { ready(), draw(fish), resize(w, h, ratio), clear } or null when WebGL 2 is missing.
+// Returns { ready(), draw(fish, top, bottom), resize(w, h, ratio), clear } or null when WebGL 2 is missing.
 export function createPainter(canvas, onReady) {
   const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true });
   if (!gl) return null;
@@ -257,10 +255,15 @@ export function createPainter(canvas, onReady) {
       gl.uniform2f(sizeAt, w, h);
     },
     ready: () => ready,
-    clear: () => gl.clear(gl.COLOR_BUFFER_BIT),
-    draw(f) {
+    clear: () => { gl.disable(gl.SCISSOR_TEST); gl.clear(gl.COLOR_BUFFER_BIT); },
+    // Nothing is ever painted above `top` or below `bottom`.
+    draw(f, top, bottom) {
+      gl.disable(gl.SCISSOR_TEST);
       gl.clear(gl.COLOR_BUFFER_BIT);
       if (!ready) return;
+      const k = canvas.height / canvas.clientHeight;
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, Math.ceil(canvas.height - bottom * k), canvas.width, Math.max(0, Math.floor((bottom - top) * k)));
       shape(f);
       gl.bindBuffer(gl.ARRAY_BUFFER, live);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, moving);

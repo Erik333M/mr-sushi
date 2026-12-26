@@ -5,10 +5,11 @@ import { Logo, Mark } from './Logo';
 import Wheel from './Wheel';
 import Swim, { still } from './Swim';
 import { selectOrder, setLang } from './store';
-import { MAP, PHONE, SITE, amd, useText } from './text';
+import { LANGS, MAP, PHONE, SITE, amd, useText } from './text';
 
 export function useTitle(title) {
-  useEffect(() => { document.title = title ? `${title} | Sushivesla` : 'Sushivesla, Yerevan'; }, [title]);
+  const { t } = useText();
+  useEffect(() => { document.title = title ? `${title} | ${t.brand}` : t.city; }, [title, t]);
 }
 
 export const Wave = ({ className = '' }) => (
@@ -24,7 +25,7 @@ function Header({ paused, setPaused, calm }) {
   const { pathname } = useLocation();
   return (
     <header className="top">
-      <Link className="logo" to="/" aria-label={`Sushivesla, ${t.home}`}><Logo /><Mark /></Link>
+      <Link className="logo" to="/" aria-label={`${t.brand}, ${t.home}`}><Logo /><Mark /></Link>
       <nav aria-label={t.main}>
         <NavLink to="/menu" end={pathname === '/menu'}>{t.menu}</NavLink>
         <NavLink to="/order">
@@ -32,9 +33,13 @@ function Header({ paused, setPaused, calm }) {
           {count > 0 && <span className="badge" aria-label={t.inOrder(count)}>{count}</span>}
         </NavLink>
       </nav>
-      <button type="button" className="lang" lang={lang === 'hy' ? 'en' : 'hy'} onClick={() => dispatch(setLang(lang === 'hy' ? 'en' : 'hy'))}>
-        {lang === 'hy' ? <>En<span>glish</span></> : <>Հայ<span>երեն</span></>}
-      </button>
+      {/* A real select, so phones show their own list. */}
+      <label className="lang">
+        <span aria-hidden="true">{LANGS.find(([id]) => id === lang)[1]}</span>
+        <select aria-label={t.language} value={lang} onChange={(e) => dispatch(setLang(e.target.value))}>
+          {LANGS.map(([id, , full]) => <option key={id} value={id} lang={id}>{full}</option>)}
+        </select>
+      </label>
       {!calm && (
         <button type="button" className="pause" onClick={() => setPaused(!paused)} aria-label={paused ? t.play : t.pause} title={paused ? t.play : t.pause}>
           <svg viewBox="0 0 20 20" aria-hidden="true">{paused ? <path d="M6 3.5v13l11-6.5z" /> : <path d="M5 3.5h3.6v13H5zM11.4 3.5H15v13h-3.6z" />}</svg>
@@ -74,7 +79,10 @@ export default function Layout() {
   const { pathname } = useLocation();
   const [paused, setPaused] = useState(false);
   const [calm] = useState(still);
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.querySelector('meta[name=description]').content = t.about;
+  }, [lang, t]);
   return (
     <>
       <a className="skip" href="#content">{t.skip}</a>

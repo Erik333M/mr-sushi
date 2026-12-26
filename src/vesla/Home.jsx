@@ -9,10 +9,10 @@ import { cats, dishes, items } from './store';
 import { SITE, amd, useText } from './text';
 
 const SHOW = [
-  ['roll-drakon', 'green', { hy: 'Դրակոն', en: 'Dragon' }, ['roll-klassicheskaya-filadelfiya', 'sushi-ugor', 'roll-savayaki']],
-  ['roll-kaliforniya-s-krevetkoi', 'red', { hy: 'Կալիֆորնիա', en: 'California' }, ['roll-voshodyashee-solntse', 'onigiri-krevetka', 'sushi-krevetka']],
-  ['roll-unagi-omori', 'beige', { hy: 'Ունագի', en: 'Unagi' }, ['roll-tempura-grin', 'sushi-chuka', 'onigiri-filadelfiya']],
-  ['sup-tom-yam-s-moreproduktami', 'blue', { hy: 'Տոմ յամ', en: 'Tom yam' }, ['sushi-krevetka', 'onigiri-chiken', 'roll-kaliforniya-s-krevetkoi']],
+  ['roll-drakon', 'green', { hy: 'Դրակոն', ru: 'Дракон', en: 'Dragon' }, ['roll-klassicheskaya-filadelfiya', 'sushi-ugor', 'roll-savayaki']],
+  ['roll-kaliforniya-s-krevetkoi', 'red', { hy: 'Կալիֆորնիա', ru: 'Калифорния', en: 'California' }, ['roll-voshodyashee-solntse', 'onigiri-krevetka', 'sushi-krevetka']],
+  ['roll-unagi-omori', 'beige', { hy: 'Ունագի', ru: 'Унаги', en: 'Unagi' }, ['roll-tempura-grin', 'sushi-chuka', 'onigiri-filadelfiya']],
+  ['sup-tom-yam-s-moreproduktami', 'blue', { hy: 'Տոմ յամ', ru: 'Том ям', en: 'Tom yam' }, ['sushi-krevetka', 'onigiri-chiken', 'roll-kaliforniya-s-krevetkoi']],
 ];
 
 function Showcase() {
@@ -155,9 +155,9 @@ function BigSet() {
   );
 }
 
-const Ribbon = () => (
+const Ribbon = ({ words }) => (
   <div className="ribbon" aria-hidden="true">
-    <div>{[0, 1].map((k) => <p key={k}>{['Հանգստի ժամանակ', 'time to relax', 'время отдыха', 'Հանգստի ժամանակ', 'time to relax', 'время отдыха'].map((w, i) => <span key={i}>{w}<Mark /></span>)}</p>)}</div>
+    <div>{[0, 1].map((k) => <p key={k}>{Array.from({ length: 7 }, (_, i) => <span key={i}>{words}<Mark /></span>)}</p>)}</div>
   </div>
 );
 
@@ -186,7 +186,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <Ribbon />
+      <Ribbon words={t.relax} />
       <Showcase />
       <Gather />
       <Numbers />

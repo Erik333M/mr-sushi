@@ -5,13 +5,13 @@ export const { cats, items } = menu;
 export const dishes = Object.fromEntries(items.map((d) => [d.id, d]));
 const KEY = 'sushivesla';
 
-// The prize wheel. `off` is a percentage off the dishes, `dish` a free portion of that dish.
+// The prize wheel. `off` is a percentage off the dishes, `dish` a free portion of that dish, `art` its picture on the wheel.
 // SLICES lists the wheel clockwise; repeat a prize to make it more likely.
 export const PRIZES = {
   off5: { off: 5 },
   off10: { off: 10 },
-  fries: { dish: 'kartofel-fri-standard' },
-  tempura: { dish: 'krevetki-v-tempure' },
+  fries: { dish: 'kartofel-fri-standard', art: '/wheel-fries.webp' },
+  tempura: { dish: 'krevetki-v-tempure', art: '/wheel-tempura.webp' },
 };
 export const SLICES = ['off10', 'fries', 'off5', 'tempura', 'off10', 'fries', 'off5', 'tempura'];
 export const today = () => new Date().toLocaleDateString('sv');
@@ -21,7 +21,7 @@ function restore() {
     const saved = JSON.parse(localStorage.getItem(KEY)) ?? {};
     return {
       prize: Object.hasOwn(PRIZES, saved.prize?.id ?? '') && saved.prize.day === today() ? { id: saved.prize.id, day: saved.prize.day } : null,
-      lang: saved.lang === 'en' ? 'en' : 'hy',
+      lang: ['hy', 'ru', 'en'].includes(saved.lang) ? saved.lang : 'hy',
       order: Object.fromEntries(
         Object.entries(saved.order ?? {}).filter(([id, n]) => Object.hasOwn(dishes, id) && Number.isInteger(n) && n > 0 && n < 100),
       ),

@@ -26,3 +26,9 @@ Everything is in `src/vesla/`:
 The brand typeface, Gilroy, is commercial. Montserrat and Noto Sans Armenian stand in for it.
 
 Earlier designs open with `npm run dev` only and are not part of the build: `/option-1.html` (drawn koi pond, `src/pond/`), `/option-2.html` (photographic, `src/studio/`) and `/option-3.html` (stick fish, `src/site/`).
+
+## Languages, fish and wheel
+
+- Languages: Armenian, Russian, English. Interface words are in `src/vesla/text.js`; dish names (`hy`, `ru`, `en`) and descriptions (`text`) are in `src/vesla/menu.json`. The copied order list always uses the Armenian names.
+- `lanes.js` finds the empty stripes between words, prices and buttons. The fish swims only inside them.
+- `wheel3d.js` is the prize wheel in three.js, loaded when somebody opens it. `public/wheel-face.webp` and `public/wheel-rim.webp` are pictures of that same wheel for the header. Prizes are set in `store.js`.

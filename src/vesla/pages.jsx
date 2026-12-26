@@ -50,7 +50,7 @@ export function DishPage() {
 }
 
 function Dish({ dish }) {
-  const { t, name, size } = useText();
+  const { t, lang, name, size } = useText();
   useTitle(name(dish));
   const section = items.filter((d) => d.cat === dish.cat);
   const i = section.indexOf(dish);
@@ -67,7 +67,7 @@ function Dish({ dish }) {
             <p>{size(dish)}</p>
             <div className="row"><b className="price">{amd(dish.price)}</b><Counter dish={dish} wide /></div>
             <h2 className="small">{t.ingredients}</h2>
-            <p className="ingredients" lang="hy">{dish.text}</p>
+            <p className="ingredients" >{dish.text[lang]}</p>
             <a className="more" href={`${SITE}/${dish.page ?? dish.id}`} target="_blank" rel="noreferrer">{t.onSite}</a>
           </div>
         </div>
