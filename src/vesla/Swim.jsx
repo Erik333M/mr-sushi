@@ -36,6 +36,12 @@ export default function Swim({ paused, calm }) {
     const tick = (now) => {
       const dt = Math.min(0.04, (now - last) / 1000 || 0.016);
       last = now;
+      // Its entrance waits until the photo is here, so nobody misses it.
+      if (!painter.ready()) {
+        seen = window.scrollY;
+        frame = requestAnimationFrame(tick);
+        return;
+      }
       // Scrolling drags the fish a little, like water, and makes it hurry.
       const moved = Math.max(-h, Math.min(h, window.scrollY - seen));
       seen = window.scrollY;

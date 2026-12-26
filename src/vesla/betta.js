@@ -84,7 +84,7 @@ void main() {
   o = vec4(min(lit, vec3(c.a)), c.a);
 }`;
 
-// Returns { draw(fish), resize(w, h, ratio), clear } or null when WebGL 2 is missing.
+// Returns { ready(), draw(fish), resize(w, h, ratio), clear } or null when WebGL 2 is missing.
 export function createPainter(canvas, onReady) {
   const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true });
   if (!gl) return null;
@@ -170,6 +170,7 @@ export function createPainter(canvas, onReady) {
     ready = true;
     onReady?.();
   };
+  photo.fetchPriority = 'high';
   photo.src = '/fish.webp';
 
   const lift = new Float32Array(count);
@@ -255,6 +256,7 @@ export function createPainter(canvas, onReady) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(sizeAt, w, h);
     },
+    ready: () => ready,
     clear: () => gl.clear(gl.COLOR_BUFFER_BIT),
     draw(f) {
       gl.clear(gl.COLOR_BUFFER_BIT);
