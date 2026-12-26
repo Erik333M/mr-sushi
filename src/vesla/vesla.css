@@ -139,7 +139,7 @@ main + footer { margin-top: clamp(40px, 8vw, 120px); } main:has(.facts, .tall) +
 @media (max-width: 760px) {
   .logo svg { display: none; } .logo svg + svg { display: block; height: 36px; } .lang span { display: none; } .top { gap: 11px; padding-right: 14px; } .top nav { gap: 13px; } .wheel-open { width: 44px; height: 44px; } .top nav a, .lang { font-size: 0.95rem; }
   .giant { top: 34px; } .hero { min-height: max(calc(100svh - 68px), 620px); } .hero-text { gap: 14px; padding-bottom: 30px; } .hero-text h1 { font-size: 2.15rem; } .hero-text p { font-size: 1rem; }
-  .hero-sun { width: min(70vw, 34svh); right: -6vw; bottom: auto; top: 19svh; } .hero-roll { width: min(58vw, 28svh); right: 0; bottom: auto; top: 21svh; }
+  .hero-sun { width: min(70vw, 28svh); right: -4vw; bottom: auto; top: 17svh; } .hero-roll { width: min(58vw, 24svh); right: 1vw; bottom: auto; top: 18.5svh; }
   .stage .sun { width: 74vw; top: 38%; } .stage img { width: 78vw; height: 78vw; top: 38%; } .ghost { top: 38%; font-size: 25vw; }
   .show-text { max-width: none; right: 18px; gap: 6px; }
   .gather-stage { grid-template-columns: 1fr; align-content: center; gap: 26px; } .board { width: min(100%, 60vh); margin-inline: auto; }
@@ -243,7 +243,7 @@ main + footer { margin-top: clamp(40px, 8vw, 120px); } main:has(.facts, .tall) +
 .facts { padding-top: clamp(50px, 8vh, 90px); }
 
 @media (max-width: 1100px) and (orientation: portrait) {
-  .hero-bit.one { width: 24vw; right: auto; left: 3vw; bottom: auto; top: 26svh; } .hero-bit.two { width: 20vw; top: 46svh; right: 2vw; } .hero-bit.three { display: none; }
+  .hero-bit.one { width: 24vw; right: auto; left: 3vw; bottom: auto; top: 26svh; } .hero-bit.two { width: 17vw; top: 41svh; right: 2vw; } .hero-bit.three { display: none; }
   .bit-0 { --w: 27vw; --l: 87%; --t: 17%; } .bit-1 { --w: 25vw; --l: 92%; --t: 61%; } .bit-2 { --w: 21vw; --l: 10%; --t: 55%; }
   .stage img.leaf { width: 62vw; }
   .dots { top: auto; bottom: 34%; translate: none; }
