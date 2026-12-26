@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTitle } from './Layout';
+import Water from './Water';
 import { Card, Counter, photo } from './Dish';
 import { cats, clear, dishes, items, selectOrder } from './store';
 import { HY, PHONE, SITE, amd, useText } from './text';
 
 export function Menu() {
   const { t, name } = useText();
+  const { hash } = useLocation();
   const [now, setNow] = useState(cats[0].id);
   useTitle(t.menu);
   useEffect(() => {
@@ -26,7 +28,7 @@ export function Menu() {
   }, [now]);
   return (
     <>
-      <section className="band blue"><div className="wrap"><h1>{t.menu}</h1></div></section>
+      <section className="band blue"><Water /><div className="wrap"><h1>{t.menu}</h1></div></section>
       <nav className="chips" aria-label={t.menu}>
         {cats.map((c) => <Link key={c.id} to={{ hash: c.id }} aria-current={c.id === now ? 'true' : undefined}>{name(c)}</Link>)}
       </nav>
@@ -34,7 +36,7 @@ export function Menu() {
         {cats.map((c) => (
           <section key={c.id} id={c.id} className="cat">
             <h2>{name(c)}</h2>
-            <ul className="cards">{items.filter((d) => d.cat === c.id).map((d) => <Card key={d.id} dish={d} eager={c === cats[0]} />)}</ul>
+            <ul className="cards">{items.filter((d) => d.cat === c.id).map((d) => <Card key={d.id} dish={d} eager={c === cats[0] || hash === `#${c.id}`} />)}</ul>
           </section>
         ))}
       </div>
@@ -56,6 +58,7 @@ function Dish({ dish }) {
   return (
     <>
       <section className="blue dish">
+        <Water />
         <div className="wrap dish-grid">
           <div className="plate"><span className="sun" /><img src={photo(dish.page ?? dish.id)} alt={name(dish)} width="560" height="560" /></div>
           <div className="over">
@@ -94,7 +97,7 @@ export function OrderPage() {
   };
   return (
     <>
-      <section className="band blue"><div className="wrap"><h1>{t.yourOrder}</h1></div></section>
+      <section className="band blue"><Water /><div className="wrap"><h1>{t.yourOrder}</h1></div></section>
       <div className="wrap over order">
         {order.count === 0 ? (
           <div>{order.prize && <p><b>{t.prize}: {t.prizeNames[order.prize.id]}</b></p>}<p>{t.empty}</p><Link className="btn" to="/menu">{t.seeMenu}</Link></div>
@@ -140,6 +143,6 @@ export function NotFound() {
   const { t } = useText();
   useTitle(t.lost);
   return (
-    <section className="band blue tall"><div className="wrap"><h1>{t.lost}</h1><p>{t.lostText}</p><Link className="btn over" to="/menu">{t.seeMenu}</Link></div></section>
+    <section className="band blue tall"><Water /><div className="wrap"><h1>{t.lost}</h1><p>{t.lostText}</p><Link className="btn over" to="/menu">{t.seeMenu}</Link></div></section>
   );
 }

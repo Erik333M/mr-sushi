@@ -1,53 +1,30 @@
-// The brandbook's betta fish, painted ray by ray so it stays sharp at any size and every fin can flow.
-// Seen from above. A chain of joints follows the head; fins hang from the chain and lag behind it.
+// The brandbook's own photograph of the fish, brought to life: the photo is a sheet of small squares
+// that bends along a spine, spreads and ripples its fins, and catches light as it moves.
 const TAU = Math.PI * 2;
-const JOINTS = 12;
-const STEPS = 7;
+const JOINTS = 18;
 export const turn = (from, to) => ((((to - from + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-let seed = 7;
-const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-
-// Half the body's width from snout (0) to tail root (1), in body lengths.
-const GIRTH = [[0, 0.022], [0.012, 0.045], [0.04, 0.07], [0.09, 0.092], [0.16, 0.108], [0.3, 0.13], [0.48, 0.12], [0.75, 0.08], [1, 0.05]];
-function girth(t) {
+// The photo is 920 x 1020. All places below are in its pixels; the fish swims towards the top.
+const PHOTO = { w: 920, h: 1020, top: 46, end: 975, axis: 440 };
+const COLS = 46;
+const ROWS = 52;
+const LENGTH = PHOTO.end - PHOTO.top;
+// Middle of the body, from snout to tail root, so the S-bend frozen in the photo can be eased out.
+const MIDDLE = [[0, 474], [110, 440], [200, 392], [300, 345], [400, 350], [500, 382], [600, 415], [1020, 440]];
+function middle(y) {
   let i = 1;
-  while (i < GIRTH.length - 1 && GIRTH[i][0] < t) i++;
-  const [a, wa] = GIRTH[i - 1];
-  const [b, wb] = GIRTH[i];
-  const m = clamp((t - a) / (b - a), 0, 1);
-  return wa + (wb - wa) * (m * m * (3 - 2 * m));
+  while (i < MIDDLE.length - 1 && MIDDLE[i][0] < y) i++;
+  const [a, m] = MIDDLE[i - 1];
+  const [b, n] = MIDDLE[i];
+  return m + (n - m) * smooth(0, 1, (y - a) / (b - a));
 }
-
-const VIOLET = [[0, '#a3123f'], [0.22, '#7a2f9c'], [0.5, '#5b46c4'], [0.7, '#58b8f0'], [0.9, '#c6f0ff'], [1, '#e8f8ff00']];
-const PINK = [[0, '#b3123f'], [0.3, '#d62e86'], [0.62, '#ef7dbb'], [0.82, '#8fd0f8'], [0.94, '#e4f6ff'], [1, '#ffffff00']];
-const CRIMSON = [[0, '#7d0d30'], [0.38, '#c90f36'], [0.66, '#e8285a'], [0.84, '#58b4ef'], [0.95, '#c9ecff'], [1, '#e8f8ff00']];
-const WINE = [[0, '#5e0b2c'], [0.45, '#8c1140'], [0.7, '#a83a8e'], [0.86, '#4fa6ea'], [1, '#c9ecff00']];
-const PALE = [[0, '#8fa4e6'], [0.3, '#b9d4fb'], [0.75, '#e6f3ff'], [1, '#ffffff00']];
-
-function fin(name, n, pick, long) {
-  return {
-    name,
-    rays: Array.from({ length: n }, (_, i) => {
-      const u = n > 1 ? i / (n - 1) : 0.5;
-      return { u, stops: pick(u, i), reach: long(u) * (0.8 + rnd() * 0.3), streak: i % 3 === 1, sway: rnd() * 0.5 };
-    }),
-  };
-}
-const FINS = [
-  fin('tail', 44, (u, i) => (Math.abs(u - 0.5) > 0.33 ? (i % 3 ? PINK : CRIMSON) : i % 4 ? VIOLET : i % 8 ? PINK : WINE), (u) => 0.5 * (0.8 + 0.2 * Math.sin(Math.PI * u))),
-  fin('skirtL', 24, (u, i) => (i % 5 === 2 ? PINK : i % 3 ? CRIMSON : WINE), (u) => 0.3 + 0.1 * Math.sin(Math.PI * Math.min(1, u * 1.2))),
-  fin('skirtR', 18, (u, i) => (i % 4 === 1 ? PINK : i % 2 ? CRIMSON : WINE), (u) => 0.22 + 0.09 * Math.sin(Math.PI * u)),
-  fin('armL', 15, () => PALE, (u) => 0.23 - 0.06 * u),
-  fin('armR', 13, (u) => (u < 0.4 ? PALE : WINE), (u) => 0.19 - 0.04 * u),
-  fin('back', 12, (u, i) => (i % 2 ? VIOLET : WINE), (u) => 0.24 - 0.05 * u),
-];
 
 export function createFish(length, x, y, angle) {
-  const gap = (length * 0.42) / (JOINTS - 1);
+  const gap = length / (JOINTS - 1);
   return {
-    length, gap, x, y, angle, speed: length * 0.4, phase: 0, trail: angle, spin: 0,
+    length, gap, x, y, angle, speed: length * 0.3, phase: 0, spin: 0,
     spine: Array.from({ length: JOINTS }, (_, i) => ({ x: x - Math.cos(angle) * gap * i, y: y - Math.sin(angle) * gap * i })),
   };
 }
@@ -55,232 +32,244 @@ export function createFish(length, x, y, angle) {
 // Swim towards (tx, ty). hurry scales the pace: 1 cruises, 2 to 3 darts.
 export function swim(f, tx, ty, hurry, dt) {
   const want = turn(f.angle, Math.atan2(ty - f.y, tx - f.x));
-  const grip = 1.15 + hurry * 0.75;
-  const steer = clamp(want * 1.6, -grip, grip);
-  f.spin += (steer - f.spin) * Math.min(1, dt * 3.5);
+  const grip = 0.8 + hurry * 0.55;
+  f.spin += (clamp(want * 1.3, -grip, grip) - f.spin) * Math.min(1, dt * 2.6);
   f.angle += f.spin * dt;
-  // Betta fish push and glide: each beat of the tail gives a small surge.
-  const surge = 1 + 0.28 * Math.sin(f.phase * 2 + 0.6);
-  f.speed += (f.length * 0.42 * hurry * surge - f.speed) * Math.min(1, dt * 2.2);
-  f.phase += dt * (2.6 + (f.speed / f.length) * 7.5);
+  // Push and glide: each beat of the tail gives a small surge.
+  const surge = 1 + 0.24 * Math.sin(f.phase * 2 + 0.6);
+  f.speed += (f.length * 0.35 * hurry * surge - f.speed) * Math.min(1, dt * 2);
+  f.phase += dt * (1.9 + (f.speed / f.length) * 7.5);
   f.x += Math.cos(f.angle) * f.speed * dt;
   f.y += Math.sin(f.angle) * f.speed * dt;
   settle(f);
-  const end = f.spine[JOINTS - 1];
-  const prev = f.spine[JOINTS - 3];
-  f.trail += turn(f.trail, Math.atan2(prev.y - end.y, prev.x - end.x)) * Math.min(1, dt * 3.2);
 }
 
 export function settle(f) {
   f.spine[0].x = f.x;
   f.spine[0].y = f.y;
+  let before = f.angle;
   for (let i = 1; i < JOINTS; i++) {
     const a = f.spine[i - 1];
     const b = f.spine[i];
-    const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-    b.x = a.x + ((b.x - a.x) / d) * f.gap;
-    b.y = a.y + ((b.y - a.y) / d) * f.gap;
+    // The front half is stiff muscle, the tail is loose silk.
+    const limit = i < 8 ? 0.09 : 0.115;
+    const dir = before + clamp(turn(before, Math.atan2(a.y - b.y, a.x - b.x)), -limit, limit);
+    b.x = a.x - Math.cos(dir) * f.gap;
+    b.y = a.y - Math.sin(dir) * f.gap;
+    before = dir;
   }
 }
 
-export const middle = (f) => f.spine[JOINTS - 1];
+export const middleOf = (f) => f.spine[JOINTS >> 1];
 
-export function drawFish(c, f) {
-  const L = f.length;
-  const B = L * 0.42;
-  const back = f.spine.map((p, i) => {
-    const a = f.spine[Math.max(0, i - 1)];
-    const b = f.spine[Math.min(JOINTS - 1, i + 1)];
-    const dir = Math.atan2(a.y - b.y, a.x - b.x);
-    const s = i / (JOINTS - 1);
-    const sway = Math.sin(f.phase - s * 2.3) * B * (0.012 + 0.085 * s * s);
-    return { x: p.x - Math.sin(dir) * sway, y: p.y + Math.cos(dir) * sway };
-  });
-  for (let i = 0; i < JOINTS; i++) {
-    const a = back[Math.max(0, i - 1)];
-    const b = back[Math.min(JOINTS - 1, i + 1)];
-    back[i].dir = Math.atan2(a.y - b.y, a.x - b.x);
+const VERTEX = `#version 300 es
+in vec2 at; in vec2 uv; in float glow;
+uniform vec2 size; uniform vec2 shift;
+out vec2 v; out float g;
+void main() { v = uv; g = glow; vec2 p = (at + shift) / size * 2.0 - 1.0; gl_Position = vec4(p.x, -p.y, 0.0, 1.0); }`;
+const FRAGMENT = `#version 300 es
+precision mediump float;
+in vec2 v; in float g;
+uniform sampler2D photo; uniform float shade;
+out vec4 o;
+void main() {
+  if (shade > 0.0) {
+    float a = textureLod(photo, v, 4.6).a * 0.5 + textureLod(photo, v, 5.6).a * 0.5;
+    o = vec4(0.02, 0.1, 0.2, 1.0) * a * shade; return;
   }
-  const spot = (t, side = 0) => {
-    const k = Math.min(JOINTS - 1.001, Math.max(0, t) * (JOINTS - 1));
-    const i = Math.floor(k);
-    const p = back[i];
-    const q = back[i + 1];
-    const m = k - i;
-    const dir = p.dir + turn(p.dir, q.dir) * m;
-    const out = side * girth(t) * B;
-    return { x: p.x + (q.x - p.x) * m - Math.sin(dir) * out, y: p.y + (q.y - p.y) * m + Math.cos(dir) * out, dir };
+  vec4 c = texture(photo, v);
+  vec3 lit = c.rgb * (1.0 + g * 0.62);
+  float wet = max(0.0, g - 0.16);
+  lit += c.a * vec3(1.0, 0.94, 0.98) * wet * wet * 0.9;
+  o = vec4(min(lit, vec3(c.a)), c.a);
+}`;
+
+// Returns { draw(fish), resize(w, h, ratio), clear } or null when WebGL 2 is missing.
+export function createPainter(canvas, onReady) {
+  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true });
+  if (!gl) return null;
+  const program = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  gl.useProgram(program);
+  const uniform = (name) => gl.getUniformLocation(program, name);
+  const sizeAt = uniform('size');
+  const shiftAt = uniform('shift');
+  const shadeAt = uniform('shade');
+
+  const count = (COLS + 1) * (ROWS + 1);
+  const rest = [];
+  const uvs = new Float32Array(count * 2);
+  for (let r = 0, n = 0; r <= ROWS; r++) {
+    for (let k = 0; k <= COLS; k++, n++) {
+      const x = (k / COLS) * PHOTO.w;
+      const y = (r / ROWS) * PHOTO.h;
+      uvs[n * 2] = k / COLS;
+      uvs[n * 2 + 1] = r / ROWS;
+      const root = Math.hypot(x - 390, y - 515);
+      rest.push({
+        x, y,
+        s: (y - PHOTO.top) / LENGTH,
+        d: x - PHOTO.axis - (middle(y) - PHOTO.axis) * 0.55 * smooth(1000, 300, y),
+        // How freely each spot moves: fins and tail, but never the body.
+        silk: smooth(430, 640, y) * smooth(70, 400, root),
+        left: smooth(345, 250, x) * smooth(120, 200, y) * smooth(510, 430, y),
+        right: smooth(430, 510, x) * smooth(205, 270, y) * smooth(500, 430, y),
+        skirt: smooth(345, 230, x) * smooth(440, 560, y) * smooth(820, 600, y),
+        ray: Math.atan2(x - 390, y - 515),
+        root,
+      });
+    }
+  }
+  const index = new Uint16Array(COLS * ROWS * 6);
+  for (let r = 0, n = 0; r < ROWS; r++) {
+    for (let k = 0; k < COLS; k++) {
+      const a = r * (COLS + 1) + k;
+      index.set([a, a + 1, a + COLS + 1, a + 1, a + COLS + 2, a + COLS + 1], n);
+      n += 6;
+    }
+  }
+  const moving = new Float32Array(count * 3);
+  const buffer = (data, target, use) => {
+    const b = gl.createBuffer();
+    gl.bindBuffer(target, b);
+    gl.bufferData(target, data, use);
+    return b;
   };
-
-  const beat = f.phase;
-  const drag = clamp(turn(back[JOINTS - 1].dir, f.trail), -1.1, 1.1);
-  const paddle = Math.sin(beat * 0.5);
-
-  // Where a ray starts, the way it points, and how much it bends along its length.
-  const place = {
-    tail: (r) => ({ ...spot(1, (0.5 - r.u) * 1.5), turn: (r.u - 0.5) * 1.95 + Math.sin(beat - 2.1) * 0.24, bend: 0.62, lag: 2.7, pull: 1 }),
-    skirtL: (r) => ({ ...spot(0.5 + r.u * 0.46, 0.75), turn: -(0.98 - r.u * 0.62), bend: 0.4, lag: 2 + r.u * 0.7, pull: 0.8 }),
-    skirtR: (r) => ({ ...spot(0.55 + r.u * 0.4, -0.75), turn: 0.86 - r.u * 0.54, bend: 0.4, lag: 2 + r.u * 0.7, pull: 0.8 }),
-    armL: (r) => ({ ...spot(0.27 + r.u * 0.07, 0.85), turn: -(1.62 - r.u * 1.25) + paddle * 0.26, bend: 0.3 + 0.2 * r.u, lag: 1.4, pull: 0.5 }),
-    armR: (r) => ({ ...spot(0.27 + r.u * 0.07, -0.85), turn: 1.5 - r.u * 1.15 + paddle * 0.24, bend: 0.3 + 0.2 * r.u, lag: 1.4, pull: 0.5 }),
-    back: (r) => ({ ...spot(0.56 + r.u * 0.36, 0), turn: (r.u - 0.5) * 0.3 + Math.sin(beat - 1.5) * 0.12, bend: 0.36, lag: 2.3, pull: 0.8 }),
+  const link = (name, parts, stride, offset) => {
+    const at = gl.getAttribLocation(program, name);
+    gl.enableVertexAttribArray(at);
+    gl.vertexAttribPointer(at, parts, gl.FLOAT, false, stride, offset);
   };
+  buffer(uvs, gl.ARRAY_BUFFER, gl.STATIC_DRAW);
+  link('uv', 2, 0, 0);
+  const live = buffer(moving, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW);
+  link('at', 2, 12, 0);
+  link('glow', 1, 12, 8);
+  buffer(index, gl.ELEMENT_ARRAY_BUFFER, gl.STATIC_DRAW);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  const paintFin = (part) => {
-    const lines = part.rays.map((r) => {
-      const o = place[part.name](r);
-      const reach = r.reach * L;
-      const root = o.dir + Math.PI + o.turn;
-      let { x, y } = o;
-      const points = [[x, y]];
-      for (let k = 1; k <= STEPS; k++) {
-        const s = k / STEPS;
-        const a = root + s * (o.bend * Math.sin(beat - o.lag - s * 2.1 - r.sway * 0.4) + 0.1 * Math.sin(beat * 0.6 + r.u * 7 - s * 3)) + drag * s * o.pull;
-        x += (Math.cos(a) * reach) / STEPS;
-        y += (Math.sin(a) * reach) / STEPS;
-        points.push([x, y]);
-      }
-      return points;
+  let ready = false;
+  const photo = new Image();
+  photo.onload = () => {
+    if (gl.isContextLost()) return;
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    ready = true;
+    onReady?.();
+  };
+  photo.src = '/fish.webp';
+
+  const lift = new Float32Array(count);
+  const bend = Array.from({ length: JOINTS }, () => ({ x: 0, y: 0, dir: 0 }));
+
+  function shape(f) {
+    const beat = f.phase;
+    const unit = f.length / LENGTH;
+    // Body wave: nothing at the head, wide at the tail, travelling backwards.
+    f.spine.forEach((p, i) => {
+      const s = i / (JOINTS - 1);
+      const a = f.spine[Math.max(0, i - 1)];
+      const b = f.spine[Math.min(JOINTS - 1, i + 1)];
+      const dir = Math.atan2(a.y - b.y, a.x - b.x);
+      const sway = f.length * (0.007 * Math.cos(beat) * (1 - s) + 0.075 * s * s * Math.sin(beat - s * 3.4));
+      bend[i].x = p.x - Math.sin(dir) * sway;
+      bend[i].y = p.y + Math.cos(dir) * sway;
     });
-    const trace = (p) => {
-      c.moveTo(p[0][0], p[0][1]);
-      for (let k = 1; k < STEPS; k++) c.quadraticCurveTo(p[k][0], p[k][1], (p[k][0] + p[k + 1][0]) / 2, (p[k][1] + p[k + 1][1]) / 2);
-      c.lineTo(p[STEPS][0], p[STEPS][1]);
-    };
-    const shade = (p, stops) => {
-      const g = c.createLinearGradient(p[0][0], p[0][1], p[STEPS][0], p[STEPS][1]);
-      for (const [at, colour] of stops) g.addColorStop(at, colour);
-      return g;
-    };
-    // Thin skin between neighbouring rays, stopping short of the tips so the edge stays ragged.
-    const pale = part.name === 'armL';
-    for (let i = 0; i < lines.length - 1; i++) {
-      const a = lines[i];
-      const b = lines[i + 1];
-      c.beginPath();
-      c.moveTo(a[0][0], a[0][1]);
-      for (let k = 1; k < STEPS; k++) c.lineTo(a[k][0], a[k][1]);
-      c.lineTo((a[STEPS][0] + b[STEPS - 1][0]) / 2, (a[STEPS][1] + b[STEPS - 1][1]) / 2);
-      for (let k = STEPS - 1; k >= 0; k--) c.lineTo(b[k][0], b[k][1]);
-      c.closePath();
-      c.globalAlpha = pale ? 0.62 : 0.82;
-      c.fillStyle = shade(a, part.rays[i].stops);
-      c.fill();
+    for (let i = 0; i < JOINTS; i++) {
+      const a = bend[Math.max(0, i - 1)];
+      const b = bend[Math.min(JOINTS - 1, i + 1)];
+      const dir = Math.atan2(a.y - b.y, a.x - b.x);
+      bend[i].dir = i ? bend[i - 1].dir + turn(bend[i - 1].dir, dir) : dir;
     }
-    lines.forEach((p, i) => {
-      const r = part.rays[i];
-      c.beginPath();
-      trace(p);
-      c.strokeStyle = shade(p, r.stops);
-      c.globalAlpha = pale ? 0.7 : 0.95;
-      c.lineWidth = L * (part.name === 'tail' ? 0.0085 : 0.0065);
-      c.stroke();
-      c.globalAlpha = pale ? 0.4 : r.streak ? 0.55 : 0.3;
-      c.strokeStyle = r.streak || pale ? '#ffe3f1' : '#4a0a35';
-      c.lineWidth = L * 0.0018;
-      c.stroke();
-    });
-    c.globalAlpha = 1;
-  };
+    const spread = 1 + 0.1 * Math.sin(beat * 2 - 2.2) - Math.min(0.12, Math.max(0, f.speed / f.length - 0.3) * 0.2);
+    const flapL = Math.sin(beat * 0.9 + 0.4);
+    const flapR = Math.sin(beat * 0.9 + 1.7);
+    for (let n = 0; n < count; n++) {
+      const v = rest[n];
+      let { d } = v;
+      let along = v.s * (JOINTS - 1);
+      // Waves running out along the fin rays, seen as folds.
+      const fold = Math.sin(beat * 1.25 - v.root * 0.0115 + v.ray * 2.6) * 0.62 + Math.sin(beat * 0.8 - v.root * 0.007 - v.ray * 5.2) * 0.38;
+      let z = v.silk * fold;
+      d *= 1 + (spread - 1) * v.silk;
+      d += v.silk * 17 * Math.sin(beat - v.root * 0.009 + v.ray * 3.4);
+      along += v.silk * 0.34 * Math.sin(beat * 1.1 - v.ray * 4.2 - v.root * 0.004);
+      // Pectoral fins row: they fold towards the body and open again.
+      if (v.left > 0) {
+        const o = 320 - v.x;
+        d += v.left * o * (0.2 + 0.2 * flapL);
+        along += v.left * o * 0.0062 * flapL;
+        z += v.left * 0.34 * Math.sin(beat * 0.9 + 0.4 - o * 0.012);
+      }
+      if (v.right > 0) {
+        const o = v.x - 450;
+        d -= v.right * o * (0.16 + 0.22 * flapR);
+        along += v.right * o * 0.006 * flapR;
+        z += v.right * 0.36 * Math.sin(beat * 0.9 + 1.7 - o * 0.014);
+      }
+      if (v.skirt > 0) along += v.skirt * 0.3 * Math.sin(beat - 1.2 - v.x * 0.008);
+      lift[n] = z;
 
-  c.lineCap = 'round';
-  c.lineJoin = 'round';
-  for (const name of ['armL', 'armR', 'skirtL', 'skirtR', 'tail']) paintFin(FINS.find((x) => x.name === name));
-
-  // Body
-  const nose = spot(0);
-  const root = spot(1);
-  const outline = (scale, from = 0, to = 1) => {
-    const n = 44;
-    c.beginPath();
-    for (let i = 0; i <= n; i++) {
-      const p = spot(from + ((to - from) * i) / n, scale);
-      if (i) c.lineTo(p.x, p.y);
-      else c.moveTo(p.x, p.y);
+      const i = clamp(Math.floor(along), 0, JOINTS - 2);
+      const m = along - i;
+      const p = bend[i];
+      const q = bend[i + 1];
+      const t = clamp(m, 0, 1);
+      // Wide parts follow a calmer direction, so the sheet never folds over itself.
+      let dir = p.dir + (q.dir - p.dir) * t;
+      const wide = clamp(Math.abs(d) / 420, 0, 1) * 0.55;
+      if (wide > 0.02) {
+        const e = bend[Math.max(0, i - 3)].dir;
+        const g = bend[Math.min(JOINTS - 1, i + 4)].dir;
+        dir += ((e + g) / 2 - dir) * wide;
+      }
+      moving[n * 3] = p.x + (q.x - p.x) * m - Math.sin(dir) * d * unit;
+      moving[n * 3 + 1] = p.y + (q.y - p.y) * m + Math.cos(dir) * d * unit;
     }
-    for (let i = n; i >= 0; i--) {
-      const p = spot(from + ((to - from) * i) / n, -scale);
-      c.lineTo(p.x, p.y);
-    }
-    c.closePath();
-  };
-  // Eyes sit on the sides of the head, just under the skin.
-  for (const side of [-1, 1]) {
-    const e = spot(0.075, side * 0.86);
-    c.beginPath();
-    c.ellipse(e.x, e.y, B * 0.034, B * 0.025, e.dir, 0, TAU);
-    c.fillStyle = '#d3122a';
-    c.fill();
-    c.beginPath();
-    c.ellipse(e.x, e.y, B * 0.017, B * 0.013, e.dir, 0, TAU);
-    c.fillStyle = '#16060c';
-    c.fill();
-  }
-  const along = c.createLinearGradient(nose.x, nose.y, root.x, root.y);
-  [[0, '#ff2a2a'], [0.2, '#f2102e'], [0.4, '#d3163f'], [0.6, '#96286f'], [0.82, '#6340a8'], [1, '#8a1d62']].forEach(([t, k]) => along.addColorStop(t, k));
-  outline(1);
-  c.fillStyle = along;
-  c.fill();
-  c.save();
-  c.clip();
-  // Rounded shading: the flanks fall into shade.
-  c.strokeStyle = '#3d0630';
-  for (const [w, a] of [[0.075, 0.2], [0.04, 0.24], [0.016, 0.3]]) {
-    c.globalAlpha = a;
-    c.lineWidth = B * w * 1.6;
-    c.stroke();
-  }
-  // Scales, laid in offset rows.
-  const scale = (dark) => {
-    c.beginPath();
-    for (let i = 0; i < 27; i++) {
-      const t = 0.25 + i * 0.0285;
-      const across = 5;
-      for (let j = -across; j <= across; j++) {
-        const side = (j + (i % 2) / 2) / (across + 0.6);
-        if (Math.abs(side) > 1) continue;
-        const p = spot(t, side);
-        const r = B * 0.0195 * (0.8 + girth(t) * 2.4);
-        const shift = dark ? 0 : -r * 0.32;
-        const px = p.x - Math.cos(p.dir) * shift;
-        const py = p.y - Math.sin(p.dir) * shift;
-        c.moveTo(px + Math.cos(p.dir + Math.PI - 1.25) * r, py + Math.sin(p.dir + Math.PI - 1.25) * r);
-        c.arc(px, py, r, p.dir + Math.PI - 1.25, p.dir + Math.PI + 1.25);
+    for (let r = 0, n = 0; r <= ROWS; r++) {
+      for (let k = 0; k <= COLS; k++, n++) {
+        const side = lift[k < COLS ? n + 1 : n] - lift[k ? n - 1 : n];
+        const down = lift[r < ROWS ? n + COLS + 1 : n] - lift[r ? n - COLS - 1 : n];
+        moving[n * 3 + 2] = clamp(side * 1.5 - down * 0.9, -0.5, 0.6);
       }
     }
-    c.globalAlpha = dark ? 0.34 : 0.26;
-    c.strokeStyle = dark ? '#2b0a45' : '#c9a6ff';
-    c.lineWidth = Math.max(0.6, B * (dark ? 0.0062 : 0.0045));
-    c.stroke();
+  }
+
+  return {
+    resize(w, h, ratio) {
+      canvas.width = Math.round(w * ratio);
+      canvas.height = Math.round(h * ratio);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(sizeAt, w, h);
+    },
+    clear: () => gl.clear(gl.COLOR_BUFFER_BIT),
+    draw(f) {
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      if (!ready) return;
+      shape(f);
+      gl.bindBuffer(gl.ARRAY_BUFFER, live);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, moving);
+      gl.uniform2f(shiftAt, f.length * 0.035, f.length * 0.085);
+      gl.uniform1f(shadeAt, 0.24);
+      gl.blendEquation(gl.MAX);
+      gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0);
+      gl.blendEquation(gl.FUNC_ADD);
+      gl.uniform2f(shiftAt, 0, 0);
+      gl.uniform1f(shadeAt, 0);
+      gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0);
+    },
   };
-  scale(true);
-  scale(false);
-  // Head plates and the wet shine along the back.
-  c.globalAlpha = 0.35;
-  c.strokeStyle = '#8c0820';
-  c.lineWidth = B * 0.008;
-  c.beginPath();
-  for (const side of [-1, 1]) {
-    const a = spot(0.14, side * 0.2);
-    const b = spot(0.23, side * 0.62);
-    const d = spot(0.26, side * 1);
-    c.moveTo(a.x, a.y);
-    c.quadraticCurveTo(b.x, b.y, d.x, d.y);
-  }
-  c.stroke();
-  c.strokeStyle = '#ffffff';
-  for (const [w, a] of [[0.05, 0.1], [0.026, 0.16], [0.01, 0.34]]) {
-    c.globalAlpha = a;
-    c.lineWidth = B * w;
-    c.beginPath();
-    for (let i = 0; i <= 10; i++) {
-      const p = spot(0.05 + i * 0.03, 0.34);
-      if (i) c.lineTo(p.x, p.y);
-      else c.moveTo(p.x, p.y);
-    }
-    c.stroke();
-  }
-  c.restore();
-  c.globalAlpha = 1;
-  paintFin(FINS.find((x) => x.name === 'back'));
 }

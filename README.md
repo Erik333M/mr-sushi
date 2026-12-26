@@ -17,7 +17,9 @@ Everything is in `src/vesla/`:
 - `text.js`: every word of the interface in Armenian and English, the phone number and links.
 - `store.js`: the order, the language and the delivery terms.
 - `Wheel.jsx`: the prize wheel in the header, one spin a day per browser. Prizes and their odds are `PRIZES` and `SLICES` in `store.js`. Nothing checks a prize on a server, so staff should treat it as a promise, not a voucher.
-- `betta.js`: the brandbook fish, drawn in code. `Swim.jsx` moves it over the page.
+- `betta.js`: the brandbook fish. `public/fish.webp` is its photo, merged from three pages of the brandbook PDF; WebGL bends it as it swims. `Swim.jsx` moves it over the page.
+- `Water.jsx`: the light on the blue areas, with rings that follow the pointer.
+- `Home.jsx`: the home page scenes.
 - `Logo.jsx`: the logo outlines from the brandbook PDF.
 - `vesla.css`: brand colours and layout. The brandbook allows the fish only on white and blue, so other colours cover it.
 
