@@ -15,6 +15,7 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { path: '/', element: <Home /> },
+      { path: '/option-3.html', element: <Home /> },
       { path: '/menu', element: <Menu /> },
       { path: '/menu/:id', element: <DishPage /> },
       { path: '/sets', element: <Sets /> },

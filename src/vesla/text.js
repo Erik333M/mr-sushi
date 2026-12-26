@@ -1,0 +1,65 @@
+import { useSelector } from 'react-redux';
+
+export const SITE = 'https://yerevan.sushivesla.org';
+export const PHONE = '+971 58 504 2219';
+export const MAP = 'https://www.google.com/maps/search/?api=1&query=40.178642,44.503901';
+export const amd = (n) => `${String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0')}\u00a0֏`;
+
+const TEXT = {
+  hy: {
+    menu: 'Մենյու', sets: 'Սեթեր', order: 'Պատվեր', home: 'Գլխավոր էջ', main: 'Գլխավոր', skip: 'Անցնել բովանդակությանը',
+    relax: 'Հանգստի ժամանակ',
+    heroText: 'Սուշի, ռոլլեր, սեթեր և վոկ Երևանում։ Առաքում ենք ամեն օր՝ 10:00–21:30։',
+    seeMenu: 'Տեսնել մենյուն', seeSets: 'Ընտրել սեթ', seeDish: 'Տեսնել ուտեստը',
+    gather: 'Հավաքիր քո համերը', gatherText: '42 ռոլլ՝ սառը և տաք։ Համադրիր ինչպես ուզում ես։', seeRolls: 'Ընտրել ռոլլեր',
+    whole: 'Ամբողջ մենյուն', dishes: (n) => `${n} ուտեստ`,
+    delivery: 'Առաքում ենք հանգիստ',
+    facts: [['≈ 60 րոպե', 'առաքման միջին ժամանակը'], ['1 150 ֏', 'առաքում՝ մինչև 5 500 ֏ պատվերի համար'], ['0 ֏', 'առաքում՝ 5 500 ֏-ից բարձր պատվերի համար']],
+    pickup: 'Արի և վերցրու՝ −10%',
+    visit: 'Արի մեզ մոտ', address: 'Մաշտոցի պողոտա, 5, Երևան', hours: 'Ամեն օր՝ 10:00–22:00', map: 'Բացել քարտեզը',
+    add: 'Ավելացնել', addOne: (d) => `Ավելացնել՝ ${d}`, removeOne: (d) => `Հանել մեկ հատ՝ ${d}`,
+    pcs: 'հատ', g: 'գ', ml: 'մլ', ingredients: 'Նկարագրություն', alike: 'Նույն բաժնից', back: 'Ամբողջ մենյուն',
+    onSite: 'Բացել sushivesla.org-ում', price: 'Գին',
+    yourOrder: 'Քո պատվերը', empty: 'Պատվերը դեռ դատարկ է։ Ավելացրու ուտեստ մենյուից։',
+    food: 'Ուտեստներ', deliveryLine: 'Առաքում', free: 'անվճար', total: 'Ընդամենը',
+    finish: 'Ինչպես պատվիրել', finishText: 'Պատվերն ընդունվում է sushivesla.org կայքում կամ հեռախոսով։ Պատճենիր ցանկը և ավելացրու ուտեստներն այնտեղ։',
+    copy: 'Պատճենել ցանկը', copied: 'Ցանկը պատճենված է։', noCopy: 'Չհաջողվեց պատճենել։ Նշիր ցանկը և պատճենիր ձեռքով։',
+    openSite: 'Պատվիրել sushivesla.org-ում', call: 'Զանգահարել', clear: 'Մաքրել պատվերը',
+    review: 'Տեսնել պատվերը', inOrder: (n) => `${n} ուտեստ պատվերում`,
+    pause: 'Կանգնեցնել ձկանը', play: 'Թող ձուկը լողա',
+    lost: 'Այս էջը լողալով հեռացել է', lostText: 'Հասցեն սխալ է, կամ էջն այլևս չկա։',
+  },
+  en: {
+    menu: 'Menu', sets: 'Sets', order: 'Order', home: 'Home page', main: 'Main', skip: 'Skip to content',
+    relax: 'Time to relax',
+    heroText: 'Sushi, rolls, sets and wok in Yerevan. We deliver every day, 10:00–21:30.',
+    seeMenu: 'See the menu', seeSets: 'Choose a set', seeDish: 'See the dish',
+    gather: 'Gather your flavours', gatherText: '42 rolls, cold and hot. Mix them any way you like.', seeRolls: 'Choose rolls',
+    whole: 'The whole menu', dishes: (n) => `${n} dishes`,
+    delivery: 'Relax, we deliver',
+    facts: [['≈ 60 min', 'average delivery time'], ['1 150 ֏', 'delivery on orders up to 5 500 ֏'], ['0 ֏', 'delivery on orders above 5 500 ֏']],
+    pickup: 'Pick it up yourself: −10%',
+    visit: 'Come and see us', address: '5 Mashtots Avenue, Yerevan', hours: 'Every day, 10:00–22:00', map: 'Open the map',
+    add: 'Add', addOne: (d) => `Add ${d}`, removeOne: (d) => `Remove one ${d}`,
+    pcs: 'pcs', g: 'g', ml: 'ml', ingredients: 'Description, in Armenian', alike: 'From the same section', back: 'The whole menu',
+    onSite: 'Open on sushivesla.org', price: 'Price',
+    yourOrder: 'Your order', empty: 'Nothing here yet. Add a dish from the menu.',
+    food: 'Dishes', deliveryLine: 'Delivery', free: 'free', total: 'Total',
+    finish: 'How to order', finishText: 'Orders are taken on sushivesla.org or by phone. Copy your list and add the dishes there.',
+    copy: 'Copy the list', copied: 'List copied.', noCopy: 'Copying did not work. Select the list and copy it by hand.',
+    openSite: 'Order on sushivesla.org', call: 'Call', clear: 'Clear the order',
+    review: 'Review order', inOrder: (n) => `${n} in your order`,
+    pause: 'Pause the fish', play: 'Let the fish swim',
+    lost: 'This page swam away', lostText: 'The address is wrong, or the page no longer exists.',
+  },
+};
+
+export function useText() {
+  const lang = useSelector((s) => s.lang);
+  const t = TEXT[lang];
+  return {
+    lang, t,
+    name: (d) => d[lang],
+    size: (d) => [d.pieces && `${d.pieces} ${t.pcs}`, d.size && `${d.size} ${d.ml ? t.ml : t.g}`].filter(Boolean).join(', '),
+  };
+}
